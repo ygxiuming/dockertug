@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111a2e"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="620" rx="18" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1200" height="46" rx="18" fill="#1b2440"/>
+  <rect x="0" y="28" width="1200" height="18" fill="#1b2440"/>
+  <circle cx="26" cy="23" r="7" fill="#ff5f57"/><circle cx="50" cy="23" r="7" fill="#febc2e"/><circle cx="74" cy="23" r="7" fill="#28c840"/>
+  <text x="600" y="29" fill="#94a3b8" font-family="monospace" font-size="14" text-anchor="middle">dockertug — 离线镜像搬运</text>
+
+  <g font-family="'Cascadia Code','Consolas',monospace" font-size="15">
+    <text x="30" y="88" fill="#22d3ee">╭──────────────────────────────────────────────────────────╮</text>
+    <text x="30" y="113" fill="#22d3ee" font-weight="bold">│  ◆ dockertug 1.0.0 · 离线镜像搬运                          │</text>
+    <text x="30" y="138" fill="#22d3ee">╰──────────────────────────────────────────────────────────╯</text>
+    <text x="30" y="170" fill="#22d3ee" font-weight="bold">  镜像</text><text x="150" y="170" fill="#e2e8f0">postgres:16-alpine</text>
+    <text x="30" y="194" fill="#22d3ee" font-weight="bold">  平台</text><text x="150" y="194" fill="#e2e8f0">linux/amd64</text>
+    <text x="30" y="218" fill="#22d3ee" font-weight="bold">  格式</text><text x="150" y="218" fill="#e2e8f0">docker-save</text>
+
+    <text x="30" y="258" fill="#34d399" font-weight="bold">┌─ 下载清单</text>
+    <text x="30" y="284" fill="#22d3ee">  层数</text><text x="150" y="284" fill="#e2e8f0">14</text>
+    <text x="30" y="308" fill="#22d3ee">  总大小</text><text x="150" y="308" fill="#e2e8f0">126.4 MiB</text>
+    <text x="30" y="332" fill="#22d3ee">  并发</text><text x="150" y="332" fill="#e2e8f0">8</text>
+    <text x="30" y="356" fill="#64748b">└──────────────────────────────────────────────────────────</text>
+
+    <!-- 进度条 -->
+    <text x="30" y="392" fill="#94a3b8">  层 3/14 8f2c1a9e7b04</text>
+    <rect x="290" y="379" width="420" height="14" rx="7" fill="#1e293b"/>
+    <rect x="290" y="379" width="294" height="14" rx="7" fill="url(#bar)"/>
+    <text x="724" y="392" fill="#cbd5e1">70%  28.1/40.0 MiB  18.6MiB/s  剩余 00:01</text>
+
+    <text x="30" y="424" fill="#94a3b8">  层 5/14 03b9e77d21af</text>
+    <rect x="290" y="411" width="420" height="14" rx="7" fill="#1e293b"/>
+    <rect x="290" y="411" width="105" height="14" rx="7" fill="url(#bar)"/>
+    <text x="724" y="424" fill="#cbd5e1">25%  5.2/20.8 MiB  12.1MiB/s  剩余 00:04</text>
+
+    <text x="30" y="456" fill="#94a3b8">  总进度</text>
+    <rect x="290" y="443" width="420" height="14" rx="7" fill="#1e293b"/>
+    <rect x="290" y="443" width="266" height="14" rx="7" fill="url(#green)"/>
+    <text x="724" y="456" fill="#cbd5e1">63%  79.6/126.4 MiB</text>
+
+    <text x="30" y="496" fill="#34d399" font-weight="bold">╭─ 完成 ────────────────────────────────────────────────────╮</text>
+    <text x="30" y="521" fill="#22d3ee">│  产物</text><text x="150" y="521" fill="#e2e8f0">postgres-16-alpine.tar.gz</text>
+    <text x="30" y="545" fill="#22d3ee">│  大小</text><text x="150" y="545" fill="#e2e8f0">126.9 MiB</text>
+    <text x="30" y="569" fill="#22d3ee">│  耗时</text><text x="150" y="569" fill="#e2e8f0">00:08</text>
+    <text x="30" y="593" fill="#34d399" font-weight="bold">╰──────────────────────────────────────────────────────────╯</text>
+    <text x="30" y="614" fill="#34d399" font-weight="bold">  ▸</text><text x="60" y="614" fill="#e2e8f0">docker load -i postgres-16-alpine.tar.gz</text>
+  </g>
+</svg>

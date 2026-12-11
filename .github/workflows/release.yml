@@ -1,0 +1,120 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            archive: tar.gz
+            cross: true
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            archive: tar.gz
+            cross: true
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-latest
+            archive: tar.gz
+            cross: true
+          - target: armv7-unknown-linux-gnueabihf
+            os: ubuntu-latest
+            archive: tar.gz
+            cross: true
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            archive: zip
+            cross: false
+          - target: aarch64-pc-windows-msvc
+            os: windows-latest
+            archive: zip
+            cross: false
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            archive: tar.gz
+            cross: false
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            archive: tar.gz
+            cross: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Use crates.io
+        shell: bash
+        run: rm -f .cargo/config.toml
+
+      - name: Install cross
+        if: matrix.cross
+        uses: taiki-e/install-action@cross
+
+      - name: Build
+        shell: bash
+        run: |
+          if [ "${{ matrix.cross }}" = "true" ]; then
+            cross build --release --locked --target ${{ matrix.target }}
+          else
+            cargo build --release --locked --target ${{ matrix.target }}
+          fi
+
+      - name: Package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          STAGE="dockertug-${GITHUB_REF_NAME:-dev}-${{ matrix.target }}"
+          mkdir -p "$STAGE"
+          BIN=dockertug
+          if [[ "${{ matrix.target }}" == *windows* ]]; then BIN=dockertug.exe; fi
+          cp "target/${{ matrix.target }}/release/$BIN" "$STAGE/"
+          cp README.md LICENSE "$STAGE/"
+          if [ "${{ matrix.archive }}" = "zip" ]; then
+            powershell -NoProfile -Command "Compress-Archive -Path '$STAGE' -DestinationPath '$STAGE.zip' -Force"
+            sha256sum "$STAGE.zip" > "$STAGE.zip.sha256"
+          else
+            tar -czf "$STAGE.tar.gz" "$STAGE"
+            sha256sum "$STAGE.tar.gz" > "$STAGE.tar.gz.sha256"
+          fi
+          mv "$STAGE".* dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dockertug-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
