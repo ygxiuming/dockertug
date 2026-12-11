@@ -85,7 +85,7 @@ fn append_dir(tb: &mut Tar, name: &str) -> Result<()> {
     h.set_size(0);
     h.set_mode(0o755);
     h.set_mtime(0);
-    h.set_path(&format!("{}/", name.trim_end_matches('/')))
+    h.set_path(format!("{}/", name.trim_end_matches('/')))
         .with_context(|| format!("非法 tar 路径: {}", name))?;
     h.set_cksum();
     tb.append(&h, std::io::empty())?;
@@ -98,7 +98,8 @@ fn append_bytes(tb: &mut Tar, name: &str, data: &[u8]) -> Result<()> {
     h.set_size(data.len() as u64);
     h.set_mode(0o644);
     h.set_mtime(0);
-    h.set_path(name).with_context(|| format!("非法 tar 路径: {}", name))?;
+    h.set_path(name)
+        .with_context(|| format!("非法 tar 路径: {}", name))?;
     h.set_cksum();
     tb.append(&h, data)?;
     Ok(())
@@ -110,15 +111,20 @@ fn append_file_stream(tb: &mut Tar, name: &str, size: u64, r: &mut impl Read) ->
     h.set_size(size);
     h.set_mode(0o644);
     h.set_mtime(0);
-    h.set_path(name).with_context(|| format!("非法 tar 路径: {}", name))?;
+    h.set_path(name)
+        .with_context(|| format!("非法 tar 路径: {}", name))?;
     h.set_cksum();
-    tb.append(&h, r).with_context(|| format!("写入 tar 条目 {} 失败", name))?;
+    tb.append(&h, r)
+        .with_context(|| format!("写入 tar 条目 {} 失败", name))?;
     Ok(())
 }
 
 fn append_file(tb: &mut Tar, name: &str, path: &Path) -> Result<()> {
     let size = file_len(path);
-    let mut f = BufReader::with_capacity(1 << 20, File::open(path).with_context(|| format!("打开 {} 失败", path.display()))?);
+    let mut f = BufReader::with_capacity(
+        1 << 20,
+        File::open(path).with_context(|| format!("打开 {} 失败", path.display()))?,
+    );
     append_file_stream(tb, name, size, &mut f)
 }
 
@@ -148,7 +154,10 @@ fn build_layer_json(cfg: &Value, id: &str, parent: Option<&str>, top: bool) -> V
         }
     }
     if !top {
-        let created = cfg.get("created").cloned().unwrap_or(json!("1970-01-01T00:00:00Z"));
+        let created = cfg
+            .get("created")
+            .cloned()
+            .unwrap_or(json!("1970-01-01T00:00:00Z"));
         m.insert("created".into(), created);
         m.entry("container_config").or_insert_with(|| json!({}));
     }
@@ -175,15 +184,23 @@ fn materialize_layer(
 
     let mut need_build = file_len(&tmp) == 0;
     if need_build {
-        let mut src = BufReader::with_capacity(1 << 20, File::open(blob).with_context(|| format!("打开 {} 失败", blob.display()))?);
+        let mut src = BufReader::with_capacity(
+            1 << 20,
+            File::open(blob).with_context(|| format!("打开 {} 失败", blob.display()))?,
+        );
         let mut dec = flate2::read::GzDecoder::new(&mut src);
         let f = File::create(&tmp).with_context(|| format!("创建 {} 失败", tmp.display()))?;
         let mut w = BufWriter::with_capacity(1 << 20, f);
-        std::io::copy(&mut dec, &mut w).with_context(|| format!("解压层 {} 失败（数据损坏？）", hex))?;
+        std::io::copy(&mut dec, &mut w)
+            .with_context(|| format!("解压层 {} 失败（数据损坏？）", hex))?;
         w.flush()?;
         drop(w);
         need_build = false;
-        ui.debug(&format!("解压层 {} -> {}", &hex[..12.min(hex.len())], tmp.display()));
+        ui.debug(&format!(
+            "解压层 {} -> {}",
+            &hex[..12.min(hex.len())],
+            tmp.display()
+        ));
     }
     let _ = need_build;
 
@@ -204,7 +221,11 @@ pub fn write_docker_save(
     let diff_ids: Vec<String> = cfg
         .pointer("/rootfs/diff_ids")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                .collect()
+        })
         .unwrap_or_default();
 
     // 预计算层 id 链
@@ -228,7 +249,11 @@ pub fn write_docker_save(
     let total = inp.layers.len();
     for (i, (digest, path, size)) in inp.layers.iter().enumerate() {
         let id = &ids[i];
-        let parent = if i == 0 { None } else { Some(ids[i - 1].as_str()) };
+        let parent = if i == 0 {
+            None
+        } else {
+            Some(ids[i - 1].as_str())
+        };
         append_dir(&mut tb, id)?;
         append_bytes(&mut tb, &format!("{}/VERSION", id), b"1.0")?;
         append_bytes(
@@ -256,7 +281,12 @@ pub fn write_docker_save(
             if tmp != *path {
                 let _ = fs::remove_file(&tmp);
             }
-            inp.ui.debug(&format!("层 {}/{} 打包完成（{}）", i + 1, total, crate::util::human_bytes(usize_)));
+            inp.ui.debug(&format!(
+                "层 {}/{} 打包完成（{}）",
+                i + 1,
+                total,
+                crate::util::human_bytes(usize_)
+            ));
         } else {
             append_file_stream(
                 &mut tb,
@@ -278,7 +308,11 @@ pub fn write_docker_save(
 
     // 4) repositories（老工具链会读它；tag 指向最后一层 id）
     let last = ids.last().cloned().unwrap_or_default();
-    let tag = inp.repo_tag.rsplit_once(':').map(|(_, t)| t).unwrap_or("latest");
+    let tag = inp
+        .repo_tag
+        .rsplit_once(':')
+        .map(|(_, t)| t)
+        .unwrap_or("latest");
     let repositories = json!({ inp.repo: { tag: last } });
     append_bytes(&mut tb, "repositories", repositories.to_string().as_bytes())?;
 
@@ -295,16 +329,25 @@ pub fn write_oci(inp: &PackInput<'_>, out_path: &Path, compress: bool) -> Result
     append_bytes(&mut tb, "oci-layout", br#"{"imageLayoutVersion":"1.0.0"}"#)?;
 
     let cfg_hex = digest_hex(inp.config_digest);
-    append_bytes(&mut tb, &format!("blobs/sha256/{}", cfg_hex), inp.config_bytes)?;
+    append_bytes(
+        &mut tb,
+        &format!("blobs/sha256/{}", cfg_hex),
+        inp.config_bytes,
+    )?;
 
     for (i, (digest, path, _size)) in inp.layers.iter().enumerate() {
         let hex = digest_hex(digest);
         append_file(&mut tb, &format!("blobs/sha256/{}", hex), path)?;
-        inp.ui.debug(&format!("打包层 {}/{}", i + 1, inp.layers.len()));
+        inp.ui
+            .debug(&format!("打包层 {}/{}", i + 1, inp.layers.len()));
     }
 
     let man_hex = sha256_bytes(inp.manifest_bytes);
-    append_bytes(&mut tb, &format!("blobs/sha256/{}", man_hex), inp.manifest_bytes)?;
+    append_bytes(
+        &mut tb,
+        &format!("blobs/sha256/{}", man_hex),
+        inp.manifest_bytes,
+    )?;
 
     let index = json!({
         "schemaVersion": 2,

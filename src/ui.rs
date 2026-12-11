@@ -57,7 +57,12 @@ impl Ui {
         if total > 0 {
             overall.set_message(format!("共 {}", human_bytes(total)));
         }
-        Ui { quiet, verbose, mp, overall }
+        Ui {
+            quiet,
+            verbose,
+            mp,
+            overall,
+        }
     }
 
     /// 阶段提示（获取 token / manifest / 打包…），用总进度条上方的临时 spinner 表达。
@@ -99,16 +104,19 @@ impl Ui {
 
     pub fn set_total(&self, total: u64) {
         self.overall.set_length(total);
-        self.overall.set_message(format!("共 {}", human_bytes(total)));
+        self.overall
+            .set_message(format!("共 {}", human_bytes(total)));
     }
 
     pub fn warn(&self, msg: &str) {
-        self.mp.suspend(|| eprintln!("{} {}", style("警告:").yellow().bold(), msg));
+        self.mp
+            .suspend(|| eprintln!("{} {}", style("警告:").yellow().bold(), msg));
     }
 
     pub fn debug(&self, msg: &str) {
         if self.verbose && !self.quiet {
-            self.mp.suspend(|| eprintln!("{} {}", style("调试:").dim(), msg));
+            self.mp
+                .suspend(|| eprintln!("{} {}", style("调试:").dim(), msg));
         }
     }
 
@@ -122,7 +130,12 @@ impl Ui {
             let title = format!("◆ dockertug {} · 离线镜像搬运", env!("CARGO_PKG_VERSION"));
             let pad = W.saturating_sub(2 + measure_text_width(&title));
             eprintln!("{}", style(format!("╭{}╮", "─".repeat(W))).cyan());
-            eprintln!("{}", style(format!("│  {}{}│", title, " ".repeat(pad))).cyan().bold());
+            eprintln!(
+                "{}",
+                style(format!("│  {}{}│", title, " ".repeat(pad)))
+                    .cyan()
+                    .bold()
+            );
             eprintln!("{}", style(format!("╰{}╯", "─".repeat(W))).cyan());
             eprintln!("{}", kv_line("镜像", image));
             eprintln!("{}", kv_line("平台", platform));
@@ -140,7 +153,10 @@ impl Ui {
             for (k, v) in rows {
                 eprintln!("{}", kv_line(k, v));
             }
-            eprintln!("{}", style("└──────────────────────────────────────────────────────────").green());
+            eprintln!(
+                "{}",
+                style("└──────────────────────────────────────────────────────────").green()
+            );
         });
     }
 
@@ -148,11 +164,19 @@ impl Ui {
     pub fn summary(&self, rows: &[(&str, String)], hint: &str) {
         self.mp.suspend(|| {
             if !self.quiet {
-                eprintln!("{}", style("╭─ 完成 ────────────────────────────────────────────────────╮").green().bold());
+                eprintln!(
+                    "{}",
+                    style("╭─ 完成 ────────────────────────────────────────────────────╮")
+                        .green()
+                        .bold()
+                );
                 for (k, v) in rows {
                     eprintln!("│{}", kv_line(k, v));
                 }
-                eprintln!("{}", style("╰──────────────────────────────────────────────────────────╯").green());
+                eprintln!(
+                    "{}",
+                    style("╰──────────────────────────────────────────────────────────╯").green()
+                );
             }
             println!("  {} {}", style("▸").green().bold(), hint);
         });
@@ -206,7 +230,11 @@ impl SpeedMeter {
             return None;
         }
         let inst = self.acc as f64 / el.as_secs_f64();
-        self.ema = if self.ema <= 0.0 { inst } else { self.ema * 0.65 + inst * 0.35 };
+        self.ema = if self.ema <= 0.0 {
+            inst
+        } else {
+            self.ema * 0.65 + inst * 0.35
+        };
         self.acc = 0;
         self.last = Instant::now();
         Some(self.render())
@@ -225,7 +253,11 @@ impl SpeedMeter {
             }
         };
         let remain = self.total.saturating_sub(self.written);
-        let eta = if speed > 0.0 { remain as f64 / speed } else { f64::NAN };
+        let eta = if speed > 0.0 {
+            remain as f64 / speed
+        } else {
+            f64::NAN
+        };
         format!("{:<12} 剩余 {}", human_rate(speed), human_eta(eta))
     }
 }

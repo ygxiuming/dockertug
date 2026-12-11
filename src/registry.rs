@@ -44,7 +44,12 @@ impl Endpoint {
     fn new(label: String, base: String, is_mirror: bool) -> Self {
         let base = normalize_base(&base);
         let host = host_of_base(&base);
-        Endpoint { label, base, host, is_mirror }
+        Endpoint {
+            label,
+            base,
+            host,
+            is_mirror,
+        }
     }
     pub fn url(&self, path: &str) -> String {
         format!("{}{}", self.base, path)
@@ -61,7 +66,11 @@ pub struct FetchError {
 
 impl FetchError {
     pub fn new(status: u16, msg: String, retryable: bool) -> Self {
-        FetchError { status, msg, retryable }
+        FetchError {
+            status,
+            msg,
+            retryable,
+        }
     }
     pub fn retryable_status(code: u16) -> bool {
         code == 0 || code == 408 || code == 425 || code == 429 || (500..600).contains(&code)
@@ -81,11 +90,9 @@ impl FetchError {
                 err.msg = format!("{} ({})", err.msg, url);
                 err
             }
-            ureq::Error::Transport(t) => FetchError::new(
-                0,
-                format!("网络错误: {} ({})", t, url),
-                true,
-            ),
+            ureq::Error::Transport(t) => {
+                FetchError::new(0, format!("网络错误: {} ({})", t, url), true)
+            }
         }
     }
     pub fn is_not_found(&self) -> bool {
@@ -118,8 +125,8 @@ pub fn build_agent(cfg: &Config, host: &str) -> Result<ureq::Agent> {
     let no_proxy = no_proxy_list(cfg);
     if let Some(proxy) = effective_proxy(cfg) {
         if !host_bypassed(host, &no_proxy) {
-            let px = ureq::Proxy::new(&proxy)
-                .with_context(|| format!("代理地址无法解析: {}", proxy))?;
+            let px =
+                ureq::Proxy::new(&proxy).with_context(|| format!("代理地址无法解析: {}", proxy))?;
             b = b.proxy(px);
         }
     }
@@ -157,7 +164,7 @@ fn effective_proxy(cfg: &Config) -> Option<String> {
         "http_proxy",
     ];
     envs.into_iter()
-        .find_map(|k| std::env::var(&k).ok().filter(|v| !v.trim().is_empty()))
+        .find_map(|k| std::env::var(k).ok().filter(|v| !v.trim().is_empty()))
 }
 
 fn host_bypassed(host: &str, list: &[String]) -> bool {
@@ -184,7 +191,9 @@ fn parse_challenge(h: &str) -> Option<(String, String, Option<String>)> {
     let mut realm: Option<String> = None;
     let mut service: Option<String> = None;
     for kv in params.split(',') {
-        let Some((k, v)) = kv.split_once('=') else { continue };
+        let Some((k, v)) = kv.split_once('=') else {
+            continue;
+        };
         let v = v.trim().trim_matches('"').to_string();
         match k.trim().to_ascii_lowercase().as_str() {
             "realm" => realm = Some(v),
@@ -197,7 +206,10 @@ fn parse_challenge(h: &str) -> Option<(String, String, Option<String>)> {
 
 fn basic_header(user: &str, pass: &str) -> String {
     let raw = format!("{}:{}", user, pass);
-    format!("Basic {}", base64::engine::general_purpose::STANDARD.encode(raw))
+    format!(
+        "Basic {}",
+        base64::engine::general_purpose::STANDARD.encode(raw)
+    )
 }
 
 fn fetch_token(
@@ -216,7 +228,10 @@ fn fetch_token(
     let sep = if realm.contains('?') { '&' } else { '?' };
     let url = format!("{}{}{}", realm, sep, query);
 
-    let mut req = agent.get(&url).set("Accept", "application/json").set("User-Agent", UA);
+    let mut req = agent
+        .get(&url)
+        .set("Accept", "application/json")
+        .set("User-Agent", UA);
     if !user.is_empty() || !pass.is_empty() {
         req = req.set("Authorization", &basic_header(user, pass));
     }
@@ -224,7 +239,11 @@ fn fetch_token(
         Ok(resp) => {
             let body = resp.into_string().unwrap_or_default();
             parse_token_body(&body).ok_or_else(|| {
-                FetchError::new(200, format!("token 响应中没有 token 字段: {}", truncate(&body, 200)), false)
+                FetchError::new(
+                    200,
+                    format!("token 响应中没有 token 字段: {}", truncate(&body, 200)),
+                    false,
+                )
             })
         }
         Err(e) => Err(FetchError::from_ureq(e, &url)),
@@ -274,9 +293,11 @@ fn probe_token(
             let body = resp.into_string().unwrap_or_default();
             Err(FetchError::from_status(code, &body))
         }
-        Err(ureq::Error::Transport(t)) => {
-            Err(FetchError::new(0, format!("连接 {} 失败: {}", url, t), true))
-        }
+        Err(ureq::Error::Transport(t)) => Err(FetchError::new(
+            0,
+            format!("连接 {} 失败: {}", url, t),
+            true,
+        )),
     }
 }
 
@@ -360,7 +381,11 @@ impl Session {
     /// 带一次 401 自动续签的 GET。
     fn get(&self, url: &str, accept: &str, range_from: Option<u64>) -> FetchResult<ureq::Response> {
         for attempt in 0..2u8 {
-            let mut req = self.agent.get(url).set("User-Agent", UA).set("Accept", accept);
+            let mut req = self
+                .agent
+                .get(url)
+                .set("User-Agent", UA)
+                .set("Accept", accept);
             if let Some(off) = range_from {
                 req = req.set("Range", &format!("bytes={}-", off));
                 // 断点续传要求内容未变，服务端不支持就忽略
@@ -378,15 +403,18 @@ impl Session {
                 Err(e) => return Err(FetchError::from_ureq(e, url)),
             }
         }
-        Err(FetchError::new(401, format!("token 刷新后仍 401: {}", url), false))
+        Err(FetchError::new(
+            401,
+            format!("token 刷新后仍 401: {}", url),
+            false,
+        ))
     }
 
     /// 取 manifest 原始字节 + media type + 规范 digest。
     pub fn fetch_manifest(&self, reference: &str) -> FetchResult<(Vec<u8>, String, String)> {
-        let url = self.endpoint.url(&format!(
-            "/v2/{}/manifests/{}",
-            self.repo, reference
-        ));
+        let url = self
+            .endpoint
+            .url(&format!("/v2/{}/manifests/{}", self.repo, reference));
         let resp = self.get(&url, &manifest_accept(), None)?;
         let ctype = resp
             .header("content-type")
@@ -422,13 +450,18 @@ impl Session {
         let total = match (&content_range, clen) {
             (Some(cr), _) if status == 206 => {
                 // bytes 1234-9999/10000 -> 10000
-                cr.rsplit_once('/').and_then(|(_, t)| t.trim().parse::<u64>().ok())
+                cr.rsplit_once('/')
+                    .and_then(|(_, t)| t.trim().parse::<u64>().ok())
             }
             (_, Some(n)) if status == 200 => Some(n),
             (_, Some(n)) if status == 206 => Some(offset + n),
             _ => None,
         };
-        Ok(BlobResponse { status, total, reader: resp.into_reader() })
+        Ok(BlobResponse {
+            status,
+            total,
+            reader: resp.into_reader(),
+        })
     }
 
     /// tag 列表（带分页）。
@@ -444,12 +477,20 @@ impl Session {
             .into_string()
             .map_err(|e| FetchError::new(0, format!("读取 tag 列表失败: {}", e), true))?;
         let v: serde_json::Value = serde_json::from_str(&body).map_err(|e| {
-            FetchError::new(200, format!("tag 列表 JSON 解析失败: {} ({})", e, truncate(&body, 160)), false)
+            FetchError::new(
+                200,
+                format!("tag 列表 JSON 解析失败: {} ({})", e, truncate(&body, 160)),
+                false,
+            )
         })?;
         let tags = v
             .get("tags")
             .and_then(|t| t.as_array())
-            .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|x| x.as_str().map(|s| s.to_string()))
+                    .collect()
+            })
             .unwrap_or_default();
         let next = link.and_then(|l| extract_next(&l));
         Ok(TagPage { tags, next })
@@ -517,7 +558,11 @@ pub fn endpoints_for(cfg: &Config, host: &str) -> Vec<Endpoint> {
     }
     // 3) 官方地址
     let api = api_host(host);
-    out.push(Endpoint::new(host.to_string(), format!("https://{}", api), false));
+    out.push(Endpoint::new(
+        host.to_string(),
+        format!("https://{}", api),
+        false,
+    ));
     out
 }
 
@@ -541,7 +586,8 @@ pub fn resolve(
             }
         };
         let spinner = ui.stage(&format!("连接 {} …", ep.label));
-        let token = match probe_token(&agent, &ep, &r.repo, &cfg.auth.username, &cfg.auth.password) {
+        let token = match probe_token(&agent, &ep, &r.repo, &cfg.auth.username, &cfg.auth.password)
+        {
             Ok(t) => t,
             Err(e) => {
                 spinner.finish_and_clear();
@@ -583,8 +629,7 @@ fn resolve_manifest(
     ui: &Ui,
 ) -> anyhow::Result<ResolvedManifest> {
     let rref = r.manifest_ref();
-    let (bytes, ctype, digest) =
-        session.fetch_manifest(rref).map_err(|e| anyhow!("{}", e))?;
+    let (bytes, ctype, digest) = session.fetch_manifest(rref).map_err(|e| anyhow!("{}", e))?;
 
     // 判断是 index 还是单镜像 manifest：优先看 media type，退回到 JSON 结构
     let is_index = matches!(ctype.as_str(), MT_DOCKER_LIST | MT_OCI_INDEX)
@@ -593,7 +638,8 @@ fn resolve_manifest(
             .unwrap_or(false);
 
     if is_index {
-        let index: ImageIndex = serde_json::from_slice(&bytes).context("manifest index 解析失败")?;
+        let index: ImageIndex =
+            serde_json::from_slice(&bytes).context("manifest index 解析失败")?;
         if index.manifests.is_empty() {
             bail!("manifest list 为空");
         }
@@ -620,13 +666,18 @@ fn resolve_manifest(
         };
         ui.debug(&format!(
             "选择平台 {} -> {}",
-            chosen.platform.as_ref().map(|p| p.display()).unwrap_or_default(),
+            chosen
+                .platform
+                .as_ref()
+                .map(|p| p.display())
+                .unwrap_or_default(),
             chosen.digest
         ));
 
         // 用 digest 再取一次具体平台的 manifest
-        let (bytes2, ctype2, digest2) =
-            session.fetch_manifest(&chosen.digest).map_err(|e| anyhow!("{}", e))?;
+        let (bytes2, ctype2, digest2) = session
+            .fetch_manifest(&chosen.digest)
+            .map_err(|e| anyhow!("{}", e))?;
         if !digest2.ends_with(crate::util::digest_hex(&chosen.digest)) {
             ui.warn(&format!(
                 "manifest digest 与 list 中记录不一致（期望 {}，实际 {}）",
@@ -641,7 +692,11 @@ fn resolve_manifest(
         return Ok(ResolvedManifest {
             manifest,
             bytes: bytes2,
-            media_type: if ctype2.is_empty() { MT_DOCKER_MANIFEST.to_string() } else { ctype2 },
+            media_type: if ctype2.is_empty() {
+                MT_DOCKER_MANIFEST.to_string()
+            } else {
+                ctype2
+            },
             digest: digest2,
             endpoint_label: session.endpoint.label.clone(),
             from_mirror: session.endpoint.is_mirror,
@@ -658,14 +713,19 @@ fn resolve_manifest(
         });
     }
 
-    let manifest: ImageManifest = serde_json::from_slice(&bytes).context("镜像 manifest 解析失败")?;
+    let manifest: ImageManifest =
+        serde_json::from_slice(&bytes).context("镜像 manifest 解析失败")?;
     if manifest.layers.is_empty() {
         bail!("manifest 中没有 layer（schema v1 或损坏的 manifest），本工具不支持");
     }
     Ok(ResolvedManifest {
         manifest,
         bytes,
-        media_type: if ctype.is_empty() { MT_DOCKER_MANIFEST.to_string() } else { ctype },
+        media_type: if ctype.is_empty() {
+            MT_DOCKER_MANIFEST.to_string()
+        } else {
+            ctype
+        },
         digest,
         endpoint_label: session.endpoint.label.clone(),
         from_mirror: session.endpoint.is_mirror,

@@ -202,10 +202,9 @@ fn run(cli: Cli) -> Result<()> {
         return run_sub(cmd, cfg, cfg_path, &cli);
     }
 
-    let image = cli
-        .image
-        .clone()
-        .ok_or_else(|| anyhow!("缺少镜像名，例如 dockertug influxdb:1.8.3（dockertug --help 查看全部参数）"))?;
+    let image = cli.image.clone().ok_or_else(|| {
+        anyhow!("缺少镜像名，例如 dockertug influxdb:1.8.3（dockertug --help 查看全部参数）")
+    })?;
     download_image(&cfg, &image, cli.registry.as_deref(), &cli)
 }
 
@@ -325,7 +324,12 @@ fn download_image(
             ("可选平台", resolved.platforms.len().to_string()),
             (
                 "来源",
-                if resolved.from_mirror { "镜像源" } else { "官方仓库" }.to_string(),
+                if resolved.from_mirror {
+                    "镜像源"
+                } else {
+                    "官方仓库"
+                }
+                .to_string(),
             ),
         ],
     );
@@ -379,7 +383,11 @@ fn download_image(
 
     // 3) 打包
     let pack_spinner = ui.stage("打包产物…");
-    let ext = if cfg.general.compress { ".tar.gz" } else { ".tar" };
+    let ext = if cfg.general.compress {
+        ".tar.gz"
+    } else {
+        ".tar"
+    };
     let out_path = match &cli.output {
         Some(p) => p.clone(),
         None => cfg
@@ -524,14 +532,22 @@ fn run_sub(cmd: Cmd, cfg: Config, cfg_path: Option<PathBuf>, cli: &Cli) -> Resul
                 }
             }
         }
-        Cmd::Tag { image, limit, max_pages } => {
+        Cmd::Tag {
+            image,
+            limit,
+            max_pages,
+        } => {
             let reference = Reference::parse(&image, cli.registry.as_deref())?;
             let ui = Ui::new(0, cli.quiet, cli.verbose);
             let tags = registry::list_all_tags(&cfg, &reference, &ui, limit, max_pages)?;
             for t in &tags {
                 println!("{}", t);
             }
-            eprintln!("# 共 {} 个 tag（{}）", tags.len(), short_repo(&reference.repo));
+            eprintln!(
+                "# 共 {} 个 tag（{}）",
+                tags.len(),
+                short_repo(&reference.repo)
+            );
             Ok(())
         }
         Cmd::Manifest { image } => {

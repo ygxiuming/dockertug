@@ -76,7 +76,7 @@ password = ""
 # mirrors = ["https://docker.m.daocloud.io"]
 "#;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
     pub general: General,
@@ -124,20 +124,6 @@ pub struct RegistryRule {
     pub prefix: String,
     pub location: Option<String>,
     pub mirrors: Vec<String>,
-}
-
-impl Default for Config {
-    fn default() -> Self {
-        // 注意：不能用 toml::from_str(DEFAULT_TOML) 来构造默认值。
-        // 容器级 #[serde(default)] 在缺字段时会回调 Config::default()，那样会无限递归。
-        Config {
-            general: General::default(),
-            network: Network::default(),
-            auth: Auth::default(),
-            mirrors: BTreeMap::new(),
-            registries: Vec::new(),
-        }
-    }
 }
 
 impl Default for General {
@@ -206,8 +192,9 @@ impl Config {
             Some(p) if p.exists() => {
                 let text = fs::read_to_string(&p)
                     .with_context(|| format!("读取配置文件 {} 失败", p.display()))?;
-                let cfg: Config = toml::from_str(&text)
-                    .with_context(|| format!("解析配置文件 {} 失败（TOML 语法错误）", p.display()))?;
+                let cfg: Config = toml::from_str(&text).with_context(|| {
+                    format!("解析配置文件 {} 失败（TOML 语法错误）", p.display())
+                })?;
                 Ok((cfg, Some(p)))
             }
             Some(p) => Ok((Config::default(), Some(p))), // 显式指定但不存在：用默认值，路径留给 init 用
@@ -271,7 +258,10 @@ impl Config {
             "proxy" | "network.proxy" => self.network.proxy = val.to_string(),
             "username" | "auth.username" => self.auth.username = val.to_string(),
             "password" | "auth.password" => self.auth.password = val.to_string(),
-            other => bail!("不支持的配置项: {}（可用项见 dockertug config show）", other),
+            other => bail!(
+                "不支持的配置项: {}（可用项见 dockertug config show）",
+                other
+            ),
         }
         Ok(())
     }

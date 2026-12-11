@@ -31,7 +31,10 @@ impl Reference {
             bail!("镜像名不能为空");
         }
         // 去掉可能的 scheme 前缀
-        if let Some(rest) = s.strip_prefix("https://").or_else(|| s.strip_prefix("http://")) {
+        if let Some(rest) = s
+            .strip_prefix("https://")
+            .or_else(|| s.strip_prefix("http://"))
+        {
             s = rest;
         }
         if s.is_empty() {
@@ -45,9 +48,7 @@ impl Reference {
 
         // tag 只能是最后一个 ':' 之后、且该段不含 '/' 的部分
         let (s, tag) = match s.rsplit_once(':') {
-            Some((name, t)) if !t.contains('/') && !t.is_empty() => {
-                (name, Some(t.to_string()))
-            }
+            Some((name, t)) if !t.contains('/') && !t.is_empty() => (name, Some(t.to_string())),
             _ => (s, None),
         };
 
@@ -72,9 +73,18 @@ impl Reference {
             }
         }
 
-        let tag = if digest.is_some() { tag } else { Some(tag.unwrap_or_else(|| "latest".into())) };
+        let tag = if digest.is_some() {
+            tag
+        } else {
+            Some(tag.unwrap_or_else(|| "latest".into()))
+        };
 
-        Ok(Reference { host: normalize_host(&host), repo, tag, digest })
+        Ok(Reference {
+            host: normalize_host(&host),
+            repo,
+            tag,
+            digest,
+        })
     }
 
     /// manifest 请求里用的 reference（digest 优先）

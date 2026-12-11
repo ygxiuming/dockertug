@@ -30,7 +30,12 @@ pub struct LayerJob {
 
 impl LayerJob {
     pub fn new(index: usize, digest: &str, size: u64, urls: Vec<String>) -> Self {
-        LayerJob { index, digest: digest.to_string(), size, urls }
+        LayerJob {
+            index,
+            digest: digest.to_string(),
+            size,
+            urls,
+        }
     }
 }
 
@@ -48,7 +53,11 @@ pub struct Tracker {
 
 impl Tracker {
     fn new(n: usize, base: u64, bar: ProgressBar) -> Self {
-        Tracker { slots: (0..n).map(|_| AtomicU64::new(0)).collect(), base, bar }
+        Tracker {
+            slots: (0..n).map(|_| AtomicU64::new(0)).collect(),
+            base,
+            bar,
+        }
     }
     fn set(&self, i: usize, v: u64) {
         if let Some(s) = self.slots.get(i) {
@@ -93,7 +102,10 @@ pub fn fetch_all(
                 }
                 let r = fetch_one(session, &jobs[i], cfg, blob_dir, ui, &tracker, n);
                 if r.is_ok() {
-                    tracker.set(i, jobs[i].size.max(tracker.slots[i].load(Ordering::Relaxed)));
+                    tracker.set(
+                        i,
+                        jobs[i].size.max(tracker.slots[i].load(Ordering::Relaxed)),
+                    );
                     tracker.sync();
                 }
                 results.lock().unwrap()[i] = Some(r);
@@ -112,7 +124,12 @@ pub fn fetch_all(
                     paths.push(p.clone());
                     done += 1;
                 }
-                Some(Err(e)) => errors.push(format!("层 {} ({}): {}", i + 1, &jobs[i].digest[..19.min(jobs[i].digest.len())], e)),
+                Some(Err(e)) => errors.push(format!(
+                    "层 {} ({}): {}",
+                    i + 1,
+                    &jobs[i].digest[..19.min(jobs[i].digest.len())],
+                    e
+                )),
                 None => errors.push(format!("层 {}: 未开始（已中断）", i + 1)),
             }
         }
@@ -183,10 +200,15 @@ fn fetch_one(
                 let got = sha256_file(&part).with_context(|| "校验已下载文件失败")?;
                 if got == hex {
                     if job.size > 0 && size != job.size {
-                        last_err = Some(anyhow!("长度不符：期望 {} 字节，实际 {} 字节", job.size, size));
+                        last_err = Some(anyhow!(
+                            "长度不符：期望 {} 字节，实际 {} 字节",
+                            job.size,
+                            size
+                        ));
                     } else {
-                        fs::rename(&part, &final_path)
-                            .with_context(|| format!("重命名 {} -> {} 失败", part.display(), final_path.display()))?;
+                        fs::rename(&part, &final_path).with_context(|| {
+                            format!("重命名 {} -> {} 失败", part.display(), final_path.display())
+                        })?;
                         pb.set_message("sha256 校验通过");
                         pb.finish_and_clear();
                         tracker.set(job.index, size);
@@ -294,7 +316,8 @@ fn attempt_once(
                 return Err(anyhow!("数据流中断: {}", e));
             }
         };
-        f.write_all(&buf[..n]).with_context(|| "写盘失败（磁盘满？）")?;
+        f.write_all(&buf[..n])
+            .with_context(|| "写盘失败（磁盘满？）")?;
         if let Some(msg) = meter.add(n as u64) {
             pb.set_message(msg);
         }
@@ -328,7 +351,9 @@ fn open_blob_with_fallback(session: &Session, job: &LayerJob, offset: u64) -> Re
             for url in &job.urls {
                 match open_raw(&session.agent, url, offset) {
                     Ok(r) if r.status == 200 || r.status == 206 => return Ok(r),
-                    Ok(r) => last = FetchError::new(r.status, format!("{} 返回 {}", url, r.status), true),
+                    Ok(r) => {
+                        last = FetchError::new(r.status, format!("{} 返回 {}", url, r.status), true)
+                    }
                     Err(x) => last = x,
                 }
             }
@@ -346,8 +371,14 @@ fn open_raw(agent: &ureq::Agent, url: &str, offset: u64) -> FetchResult<BlobResp
     match req.call() {
         Ok(resp) => {
             let status = resp.status();
-            let clen = resp.header("content-length").and_then(|s| s.parse::<u64>().ok());
-            Ok(BlobResponse { status, total: clen, reader: resp.into_reader() })
+            let clen = resp
+                .header("content-length")
+                .and_then(|s| s.parse::<u64>().ok());
+            Ok(BlobResponse {
+                status,
+                total: clen,
+                reader: resp.into_reader(),
+            })
         }
         Err(e) => Err(FetchError::from_ureq(e, url)),
     }

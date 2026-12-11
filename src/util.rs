@@ -75,7 +75,9 @@ pub fn sha256_file(path: &Path) -> Result<String> {
     let mut h = Sha256::new();
     let mut buf = vec![0u8; 1 << 20];
     loop {
-        let n = r.read(&mut buf).with_context(|| format!("读取 {} 失败", path.display()))?;
+        let n = r
+            .read(&mut buf)
+            .with_context(|| format!("读取 {} 失败", path.display()))?;
         if n == 0 {
             break;
         }
@@ -138,7 +140,10 @@ pub fn truncate(s: &str, n: usize) -> String {
 pub fn is_gzip(path: &Path) -> bool {
     let mut buf = [0u8; 2];
     match File::open(path) {
-        Ok(mut f) => f.read(&mut buf).map(|n| n == 2 && buf[0] == 0x1f && buf[1] == 0x8b).unwrap_or(false),
+        Ok(mut f) => f
+            .read(&mut buf)
+            .map(|n| n == 2 && buf[0] == 0x1f && buf[1] == 0x8b)
+            .unwrap_or(false),
         Err(_) => false,
     }
 }
