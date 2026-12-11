@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#141d38"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="none" stroke="url(#brand)" stroke-width="8" opacity="0.65"/>
+  <!-- 集装箱层 -->
+  <g filter="url(#glow)" fill="url(#brand)">
+    <rect x="140" y="150" width="232" height="52" rx="12" opacity="0.95"/>
+    <rect x="140" y="224" width="232" height="52" rx="12" opacity="0.8"/>
+    <rect x="140" y="298" width="232" height="52" rx="12" opacity="0.62"/>
+  </g>
+  <!-- 拖拽箭头 -->
+  <path d="M256 70 L256 128 M228 104 L256 132 L284 104" fill="none" stroke="#22d3ee" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M212 404 L256 444 L300 404" fill="none" stroke="#a5b4fc" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+</svg>

@@ -1,5 +1,16 @@
 name: Release
 
+# 同时发布两个版本：
+#   CLI 版 —— 单文件命令行工具（轻量、脚本友好，8 个目标）
+#   GUI 版 —— Tauri 图形界面（好看、易用），所有平台一律发布绿色版裸二进制，双击即用
+# 两套产物统一上传到同一个 GitHub Release，用户按喜好选择下载。
+#
+# 产物命名规范（CLI / GUI 一致）：
+#   dockertug-{cli|gui}-{版本}-{平台}-{架构}[.zip|.tar.gz|.exe]
+#   平台固定为 windows / macos / linux（不用 apple / darwin / osx）
+#   架构固定为 x86_64 / aarch64 / armv7（不用 x64 / amd64，保持跨平台一致）
+#   Rust target triple 只用于 --target 构建，不出现在产物文件名里。
+
 on:
   push:
     tags: ["v*"]
@@ -9,8 +20,11 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    name: build ${{ matrix.target }}
+  # -------------------------------------------------------------------------
+  # 1) CLI：多平台单文件二进制
+  # -------------------------------------------------------------------------
+  build-cli:
+    name: CLI ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -18,34 +32,50 @@ jobs:
         include:
           - target: x86_64-unknown-linux-gnu
             os: ubuntu-latest
+            platform: linux
+            arch: x86_64
             archive: tar.gz
             cross: true
           - target: x86_64-unknown-linux-musl
             os: ubuntu-latest
+            platform: linux
+            arch: x86_64-musl
             archive: tar.gz
             cross: true
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-latest
+            platform: linux
+            arch: aarch64
             archive: tar.gz
             cross: true
           - target: armv7-unknown-linux-gnueabihf
             os: ubuntu-latest
+            platform: linux
+            arch: armv7
             archive: tar.gz
             cross: true
           - target: x86_64-pc-windows-msvc
             os: windows-latest
+            platform: windows
+            arch: x86_64
             archive: zip
             cross: false
           - target: aarch64-pc-windows-msvc
             os: windows-latest
+            platform: windows
+            arch: aarch64
             archive: zip
             cross: false
           - target: x86_64-apple-darwin
             os: macos-latest
+            platform: macos
+            arch: x86_64
             archive: tar.gz
             cross: false
           - target: aarch64-apple-darwin
             os: macos-latest
+            platform: macos
+            arch: aarch64
             archive: tar.gz
             cross: false
 
@@ -58,7 +88,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          key: ${{ matrix.target }}
+          key: cli-${{ matrix.target }}
 
       - name: Use crates.io
         shell: bash
@@ -82,10 +112,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          STAGE="dockertug-${GITHUB_REF_NAME:-dev}-${{ matrix.target }}"
+          STAGE="dockertug-cli-${GITHUB_REF_NAME:-dev}-${{ matrix.platform }}-${{ matrix.arch }}"
           mkdir -p "$STAGE"
           BIN=dockertug
-          if [[ "${{ matrix.target }}" == *windows* ]]; then BIN=dockertug.exe; fi
+          if [ "${{ matrix.platform }}" = "windows" ]; then BIN=dockertug.exe; fi
           cp "target/${{ matrix.target }}/release/$BIN" "$STAGE/"
           cp README.md LICENSE "$STAGE/"
           if [ "${{ matrix.archive }}" = "zip" ]; then
@@ -99,13 +129,96 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dockertug-${{ matrix.target }}
+          name: cli-${{ matrix.platform }}-${{ matrix.arch }}
           path: dist/*
           if-no-files-found: error
 
+  # -------------------------------------------------------------------------
+  # 2) GUI：Tauri 绿色版（所有平台一律 portable 压缩包，不打包 msi/dmg/deb）
+  # -------------------------------------------------------------------------
+  build-gui:
+    name: GUI portable ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            arch: x86_64
+            bin: dockertug-gui
+          - os: windows-latest
+            platform: windows
+            arch: x86_64
+            bin: dockertug-gui.exe
+          - os: macos-latest
+            platform: macos
+            arch: aarch64
+            bin: dockertug-gui
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: gui-${{ matrix.os }}
+          workspaces: |
+            .
+            gui/src-tauri
+
+      - name: Use crates.io
+        shell: bash
+        run: rm -f .cargo/config.toml
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # ---- Linux 系统依赖（WebKitGTK + AppIndicator） ----
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev librsvg2-dev patchelf libgtk-3-dev \
+            libayatana-appindicator3-dev
+
+      - name: Install npm deps (Tauri API)
+        shell: bash
+        working-directory: gui
+        run: npm ci --omit=dev || npm install --omit=dev
+
+      - name: Build GUI binary
+        shell: bash
+        working-directory: gui
+        # bundle.active=false：只编译二进制，不触发 WiX / NSIS 下载
+        run: cargo build --release --locked --manifest-path src-tauri/Cargo.toml --features custom-protocol
+
+      - name: Package portable binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist-gui
+          OUT="dockertug-gui-${GITHUB_REF_NAME:-dev}-${{ matrix.platform }}-${{ matrix.arch }}"
+          cp "gui/src-tauri/target/release/${{ matrix.bin }}" "dist-gui/$OUT"
+          sha256sum "dist-gui/$OUT" > "dist-gui/$OUT.sha256"
+          ls -la dist-gui
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gui-${{ matrix.platform }}-${{ matrix.arch }}
+          path: dist-gui/*
+          if-no-files-found: error
+
+  # -------------------------------------------------------------------------
+  # 3) 统一发布：CLI + GUI 全部资产进同一个 Release
+  # -------------------------------------------------------------------------
   release:
-    name: publish release
-    needs: build
+    name: publish release (CLI + GUI)
+    needs: [build-cli, build-gui]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -118,3 +231,18 @@ jobs:
           files: artifacts/*
           generate_release_notes: true
           fail_on_unmatched_files: true
+          body: |
+            ## dockertug —— 两个版本，按喜好选择
+
+            产物命名：`dockertug-{版本}-{cli|gui}-{平台}-{架构}`，平台为 `windows` / `macos` / `linux`，架构为 `x86_64` / `aarch64` / `armv7`。
+
+            | 版本 | 适合谁 | 下载文件特征 |
+            |---|---|---|
+            | **GUI 图形界面（绿色版）** | 想要可视化操作、实时进度面板 | `dockertug-gui-*-{windows,macos,linux}-*`（单个可执行文件，双击即用） |
+            | **CLI 命令行** | 脚本集成、CI、服务器批量处理 | `dockertug-cli-*` 压缩包（内含单文件二进制） |
+
+            > 两个版本共用同一套下载/校验/打包核心，产物完全兼容。全部平台一律绿色版，不提供安装包。
+            > 每个资产都附带 `.sha256` 校验文件。
+
+            **GUI 用法**：下载单个文件直接运行 → 填写镜像引用 → （可选）点「解析」选平台 → 点「开始拉取」。
+            **CLI 用法**：解压后 `./dockertug <镜像>`，详见 README。

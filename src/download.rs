@@ -16,6 +16,7 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use crate::config::Config;
+use crate::events::{emit, ProgressEvent};
 use crate::registry::{BlobResponse, FetchError, FetchResult, Session, UA};
 use crate::ui::{interrupted, SpeedMeter, Ui};
 use crate::util::{digest_hex, ensure_dir, file_len, sha256_file};
@@ -66,7 +67,12 @@ impl Tracker {
     }
     fn sync(&self) {
         let sum: u64 = self.slots.iter().map(|s| s.load(Ordering::Relaxed)).sum();
-        self.bar.set_position(self.base + sum);
+        let done = self.base + sum;
+        self.bar.set_position(done);
+        emit(ProgressEvent::Total {
+            done,
+            total: self.bar.length().unwrap_or(0),
+        });
     }
 }
 
@@ -194,7 +200,7 @@ fn fetch_one(
             pb.abandon_with_message("已中断，保留 .part 以便续传");
             bail!("已中断");
         }
-        match attempt_once(session, job, &part, ui, &pb, tracker) {
+        match attempt_once(session, job, &part, ui, &pb, tracker, count) {
             Ok(size) => {
                 // digest 校验：只有内容完全正确才落盘为正式文件
                 let got = sha256_file(&part).with_context(|| "校验已下载文件失败")?;
@@ -256,6 +262,7 @@ fn attempt_once(
     ui: &Ui,
     pb: &ProgressBar,
     tracker: &Tracker,
+    count: usize,
 ) -> Result<u64> {
     let mut offset = file_len(part);
     tracker.set(job.index, offset);
@@ -319,12 +326,28 @@ fn attempt_once(
         f.write_all(&buf[..n])
             .with_context(|| "写盘失败（磁盘满？）")?;
         if let Some(msg) = meter.add(n as u64) {
-            pb.set_message(msg);
+            pb.set_message(msg.clone());
+            emit(ProgressEvent::Layer {
+                index: job.index,
+                count,
+                tag: digest_hex(&job.digest)[..12.min(digest_hex(&job.digest).len())].to_string(),
+                done: meter.written,
+                total: job.size,
+                status: msg,
+            });
         }
         if last_ui.elapsed() >= Duration::from_millis(120) {
             pb.set_position(meter.written);
             tracker.set(job.index, meter.written);
             tracker.sync();
+            emit(ProgressEvent::Layer {
+                index: job.index,
+                count,
+                tag: digest_hex(&job.digest)[..12.min(digest_hex(&job.digest).len())].to_string(),
+                done: meter.written,
+                total: job.size,
+                status: String::new(),
+            });
             last_ui = std::time::Instant::now();
         }
     }

@@ -1,0 +1,21 @@
+[package]
+name = "dockertug-gui"
+version = "1.0.0"
+description = "dockertug 图形界面 —— 离线镜像搬运"
+edition = "2021"
+rust-version = "1.74"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+# 直接复用 CLI 的核心库，下载/校验/打包逻辑只有一份
+dockertug = { path = "../.." }
+
+[features]
+# 由 tauri-cli 在打包时自动启用
+custom-protocol = ["tauri/custom-protocol"]

@@ -1,5 +1,7 @@
 # 构建产物
 /target/
+/gui/src-tauri/target/
+/gui/node_modules/
 
 # 本地验证产物、导出包
 /out/

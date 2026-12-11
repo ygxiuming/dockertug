@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" role="img" aria-label="dockertug GUI 界面预览：左侧拉取配置，右侧实时进度与日志">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b16"/>
+      <stop offset="100%" stop-color="#0d1428"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141d36"/>
+      <stop offset="100%" stop-color="#0e1629"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="btn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <radialGradient id="orb">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity=".20"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb2">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0 L0 0 0 40" fill="none" stroke="#818cf8" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="780" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="780" rx="18" fill="url(#grid)"/>
+  <circle cx="240" cy="120" r="280" fill="url(#orb)"/>
+  <circle cx="1080" cy="660" r="320" fill="url(#orb2)"/>
+
+  <!-- 顶栏 -->
+  <rect x="0" y="0" width="1280" height="60" rx="18" fill="#111a30"/>
+  <rect x="0" y="42" width="1280" height="18" fill="#111a30"/>
+  <line x1="0" y1="60" x2="1280" y2="60" stroke="#23304f"/>
+  <g transform="translate(26,13)">
+    <rect x="4" y="12" width="32" height="7" rx="3" fill="url(#lg)"/>
+    <rect x="4" y="21" width="32" height="7" rx="3" fill="url(#lg)" opacity=".75"/>
+    <path d="M20 3 L20 10 M16 7 L20 11 L24 7" stroke="#22d3ee" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M15 33 L20 38 L25 33" stroke="#a5b4fc" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="78" y="32" fill="#e2e8f0" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="21" font-weight="700">dockertug<tspan fill="#22d3ee">.</tspan></text>
+  <text x="78" y="49" fill="#94a3b8" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="11">把镜像搬到没有网络的机器</text>
+  <rect x="1096" y="17" width="92" height="26" rx="13" fill="#22d3ee" fill-opacity=".10" stroke="#22d3ee" stroke-opacity=".35"/>
+  <text x="1142" y="34" fill="#22d3ee" font-family="monospace" font-size="12" text-anchor="middle">v1.0.0</text>
+  <rect x="1202" y="16" width="30" height="30" rx="8" fill="#141d36" stroke="#23304f"/>
+  <text x="1217" y="36" fill="#94a3b8" font-size="16" text-anchor="middle">◐</text>
+
+  <!-- 左面板：拉取配置 -->
+  <rect x="28" y="80" width="524" height="672" rx="16" fill="url(#panel)" stroke="#283559"/>
+  <rect x="52" y="106" width="36" height="36" rx="10" fill="#22d3ee" fill-opacity=".12"/>
+  <text x="70" y="130" fill="#22d3ee" font-family="monospace" font-size="15" font-weight="700" text-anchor="middle">01</text>
+  <text x="102" y="124" fill="#e2e8f0" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="19" font-weight="700">拉取配置</text>
+  <text x="102" y="143" fill="#94a3b8" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12">填写镜像与参数，一键打包离线产物</text>
+  <line x1="52" y1="162" x2="528" y2="162" stroke="#23304f"/>
+
+  <!-- 镜像引用 -->
+  <text x="52" y="190" fill="#cbd5e1" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12">镜像引用 <tspan fill="#22d3ee">*</tspan></text>
+  <rect x="52" y="200" width="440" height="38" rx="9" fill="#0a1122" stroke="#2b3a5c"/>
+  <text x="66" y="224" fill="#e2e8f0" font-family="monospace" font-size="14">alpine:3.20</text>
+  <rect x="420" y="204" width="64" height="30" rx="7" fill="#22d3ee" fill-opacity=".12" stroke="#22d3ee" stroke-opacity=".45"/>
+  <text x="452" y="224" fill="#22d3ee" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" text-anchor="middle">解析 ↗</text>
+  <text x="52" y="256" fill="#64748b" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="11">支持 library 简写、私有仓库、@sha256 摘要</text>
+
+  <!-- 平台 + 格式 -->
+  <text x="52" y="286" fill="#cbd5e1" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12">目标平台 <tspan fill="#64748b" font-size="10">默认 amd64，可下拉切换</tspan></text>
+  <rect x="52" y="296" width="212" height="38" rx="9" fill="#0a1122" stroke="#22d3ee" stroke-opacity=".45"/>
+  <text x="64" y="320" fill="#e2e8f0" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13">linux/amd64（默认 · AMD）</text>
+  <text x="250" y="320" fill="#22d3ee" font-size="13" text-anchor="end">▾</text>
+  <text x="280" y="286" fill="#cbd5e1" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12">产物格式</text>
+  <rect x="280" y="296" width="212" height="38" rx="9" fill="#0a1122" stroke="#2b3a5c"/>
+  <text x="292" y="320" fill="#cbd5e1" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13">docker-save（兼容老 Docker）</text>
+  <text x="478" y="320" fill="#64748b" font-size="13" text-anchor="end">▾</text>
+
+  <!-- 仓库 / 镜像源 -->
+  <text x="52" y="360" fill="#cbd5e1" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12">镜像仓库 <tspan fill="#64748b" font-size="10">可选</tspan></text>
+  <rect x="52" y="370" width="440" height="36" rx="9" fill="#0a1122" stroke="#2b3a5c"/>
+  <text x="66" y="393" fill="#64748b" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13">如 m.daocloud.io，覆盖默认仓库主机</text>
+  <text x="52" y="432" fill="#cbd5e1" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12">镜像源 <tspan fill="#64748b" font-size="10">可选，逗号分隔，按顺序回落</tspan></text>
+  <rect x="52" y="442" width="440" height="36" rx="9" fill="#0a1122" stroke="#2b3a5c"/>
+  <text x="66" y="465" fill="#64748b" font-family="monospace" font-size="12">https://docker.1panel.live, https://docker.m.daocloud.io</text>
+
+  <!-- 代理 / 输出 -->
+  <text x="52" y="504" fill="#cbd5e1" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12">代理</text>
+  <rect x="52" y="514" width="212" height="36" rx="9" fill="#0a1122" stroke="#2b3a5c"/>
+  <text x="66" y="537" fill="#64748b" font-family="monospace" font-size="12">http://127.0.0.1:7890</text>
+  <text x="280" y="504" fill="#cbd5e1" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12">输出路径</text>
+  <rect x="280" y="514" width="212" height="36" rx="9" fill="#0a1122" stroke="#2b3a5c"/>
+  <text x="294" y="537" fill="#64748b" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12">留空自动生成</text>
+  <text x="478" y="537" fill="#22d3ee" font-size="13" text-anchor="end">📁</text>
+
+  <!-- 高级选项 -->
+  <rect x="52" y="566" width="440" height="38" rx="9" fill="#111a30" stroke="#2b3a5c"/>
+  <text x="66" y="590" fill="#cbd5e1" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13">高级选项</text>
+  <text x="478" y="590" fill="#64748b" font-size="12" text-anchor="end">并发 / 重试 / 认证 / 压缩 ▾</text>
+
+  <!-- 操作按钮 -->
+  <rect x="52" y="638" width="272" height="50" rx="11" fill="url(#btn)" filter="url(#glow)"/>
+  <text x="188" y="669" fill="#ffffff" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="16" font-weight="700" text-anchor="middle">开始拉取</text>
+  <rect x="336" y="638" width="156" height="50" rx="11" fill="#1a233c" stroke="#3b4a6b"/>
+  <text x="414" y="669" fill="#94a3b8" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" text-anchor="middle">取消任务</text>
+  <text x="52" y="722" fill="#475569" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="11">产物与 CLI 完全兼容 · 下载中断自动保留 .part 续传</text>
+
+  <!-- 右面板：实时状态 -->
+  <rect x="572" y="80" width="680" height="672" rx="16" fill="url(#panel)" stroke="#283559"/>
+  <rect x="596" y="106" width="36" height="36" rx="10" fill="#22d3ee" fill-opacity=".12"/>
+  <text x="614" y="130" fill="#22d3ee" font-family="monospace" font-size="15" font-weight="700" text-anchor="middle">02</text>
+  <text x="646" y="124" fill="#e2e8f0" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="19" font-weight="700">实时状态</text>
+  <text x="646" y="143" fill="#94a3b8" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12">下载进度、速率与日志一目了然</text>
+  <rect x="1096" y="111" width="132" height="26" rx="13" fill="#22d3ee" fill-opacity=".12" stroke="#22d3ee" stroke-opacity=".4"/>
+  <circle cx="1112" cy="124" r="4" fill="#22d3ee"/>
+  <text x="1150" y="129" fill="#22d3ee" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12" text-anchor="middle">下载中</text>
+  <line x1="596" y1="162" x2="1228" y2="162" stroke="#23304f"/>
+
+  <!-- 总进度 -->
+  <text x="596" y="196" fill="#e2e8f0" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="600">正在下载层 3 / 5</text>
+  <text x="1228" y="196" fill="#22d3ee" font-family="monospace" font-size="20" font-weight="700" text-anchor="end">68%</text>
+  <rect x="596" y="208" width="632" height="14" rx="7" fill="#1b2440"/>
+  <rect x="596" y="208" width="430" height="14" rx="7" fill="url(#bar)"/>
+  <rect x="1004" y="208" width="22" height="14" rx="7" fill="#e0f2fe" opacity=".55" filter="url(#glow)"/>
+  <text x="596" y="248" fill="#34d399" font-family="monospace" font-size="12">12.4 MB/s</text>
+  <text x="1228" y="248" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="end">842 MB / 1.24 GB · 剩余 00:32</text>
+
+  <!-- 层进度 -->
+  <text x="596" y="288" fill="#e2e8f0" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="600">层进度</text>
+  <text x="1228" y="288" fill="#22d3ee" font-family="monospace" font-size="12" text-anchor="end">5 层</text>
+
+  <g font-family="monospace" font-size="12">
+    <rect x="596" y="300" width="632" height="40" rx="9" fill="#0d1528" stroke="#23304f"/>
+    <text x="610" y="318" fill="#94a3b8">sha256:9f2c…a71b</text>
+    <text x="1214" y="318" fill="#34d399" text-anchor="end">✓ 完成</text>
+    <rect x="610" y="326" width="604" height="5" rx="2.5" fill="#1b2440"/>
+    <rect x="610" y="326" width="604" height="5" rx="2.5" fill="#34d399"/>
+
+    <rect x="596" y="346" width="632" height="40" rx="9" fill="#0d1528" stroke="#23304f"/>
+    <text x="610" y="364" fill="#94a3b8">sha256:4d81…c0e3</text>
+    <text x="1214" y="364" fill="#34d399" text-anchor="end">✓ 完成</text>
+    <rect x="610" y="372" width="604" height="5" rx="2.5" fill="#1b2440"/>
+    <rect x="610" y="372" width="604" height="5" rx="2.5" fill="#34d399"/>
+
+    <rect x="596" y="392" width="632" height="40" rx="9" fill="#101a30" stroke="#22d3ee" stroke-opacity=".5"/>
+    <text x="610" y="410" fill="#22d3ee">sha256:b7e5…19fa</text>
+    <text x="1214" y="410" fill="#22d3ee" text-anchor="end">68%</text>
+    <rect x="610" y="418" width="604" height="5" rx="2.5" fill="#1b2440"/>
+    <rect x="610" y="418" width="411" height="5" rx="2.5" fill="url(#bar)"/>
+
+    <rect x="596" y="438" width="632" height="40" rx="9" fill="#0d1528" stroke="#23304f"/>
+    <text x="610" y="456" fill="#64748b">sha256:02aa…d4f8</text>
+    <text x="1214" y="456" fill="#64748b" text-anchor="end">等待</text>
+    <rect x="610" y="464" width="604" height="5" rx="2.5" fill="#1b2440"/>
+
+    <rect x="596" y="484" width="632" height="40" rx="9" fill="#0d1528" stroke="#23304f"/>
+    <text x="610" y="502" fill="#64748b">sha256:ce13…7b60</text>
+    <text x="1214" y="502" fill="#64748b" text-anchor="end">等待</text>
+    <rect x="610" y="510" width="604" height="5" rx="2.5" fill="#1b2440"/>
+  </g>
+
+  <!-- 日志 -->
+  <text x="596" y="556" fill="#e2e8f0" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="600">事件日志</text>
+  <text x="1228" y="556" fill="#64748b" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="11" text-anchor="end">清空</text>
+  <rect x="596" y="568" width="632" height="126" rx="9" fill="#080d1a" stroke="#23304f"/>
+  <g font-family="monospace" font-size="11.5">
+    <text x="610" y="590" fill="#64748b">[10:42:01] 解析 alpine:3.20 → linux/amd64</text>
+    <text x="610" y="610" fill="#64748b">[10:42:02] manifest 命中 5 层，总大小 1.24 GB</text>
+    <text x="610" y="630" fill="#34d399">[10:42:03] 层 9f2c…a71b 下载完成 · sha256 校验通过</text>
+    <text x="610" y="650" fill="#34d399">[10:42:05] 层 4d81…c0e3 下载完成 · sha256 校验通过</text>
+    <text x="610" y="670" fill="#22d3ee">[10:42:09] 层 b7e5…19fa 下载中 … 842 MB</text>
+  </g>
+
+  <rect x="596" y="710" width="632" height="26" rx="8" fill="#22d3ee" fill-opacity=".06"/>
+  <text x="912" y="727" fill="#64748b" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="11" text-anchor="middle">完成后自动校验 · 一键打开产物目录 · 复制等价 CLI 命令</text>
+</svg>

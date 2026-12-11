@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "dockertug",
+  "version": "1.0.0",
+  "identifier": "com.dockertug.gui",
+  "build": {
+    "beforeDevCommand": "",
+    "devUrl": null,
+    "frontendDist": "../web"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "dockertug · 离线镜像搬运",
+        "width": 1120,
+        "height": 780,
+        "minWidth": 940,
+        "minHeight": 640,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "decorations": true,
+        "transparent": false,
+        "backgroundColor": "#0b1020"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "targets": [],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "copyright": "MIT © dockertug contributors",
+    "category": "DeveloperTool",
+    "shortDescription": "离线镜像搬运 GUI",
+    "longDescription": "直接从 registry 拉取镜像层并打包为可离线 docker load 的产物 —— 图形界面版。"
+  }
+}

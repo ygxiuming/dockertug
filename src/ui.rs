@@ -11,6 +11,7 @@ use indicatif::{MultiProgress, ProgressBar, ProgressDrawTarget, ProgressStyle};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use crate::events::{emit, ProgressEvent};
 use crate::util::{human_bytes, human_eta, human_rate};
 
 /// 全局中断标志（Ctrl+C 置位，下载循环每 64KiB 检查一次）。
@@ -18,6 +19,12 @@ pub static INTERRUPTED: AtomicBool = AtomicBool::new(false);
 
 pub fn interrupted() -> bool {
     INTERRUPTED.load(Ordering::Relaxed)
+}
+
+/// GUI 每次新任务开始前显式清零中断标志（CLI 只置位不复位，靠进程生命周期隔离）。
+#[allow(dead_code)]
+pub fn reset_cancel_for_gui() {
+    INTERRUPTED.store(false, Ordering::SeqCst);
 }
 
 pub fn install_ctrlc_handler() {
@@ -67,6 +74,9 @@ impl Ui {
 
     /// 阶段提示（获取 token / manifest / 打包…），用总进度条上方的临时 spinner 表达。
     pub fn stage(&self, msg: &str) -> ProgressBar {
+        emit(ProgressEvent::Stage {
+            text: msg.to_string(),
+        });
         if self.quiet {
             return ProgressBar::hidden();
         }
@@ -106,14 +116,23 @@ impl Ui {
         self.overall.set_length(total);
         self.overall
             .set_message(format!("共 {}", human_bytes(total)));
+        emit(ProgressEvent::Total { done: 0, total });
     }
 
     pub fn warn(&self, msg: &str) {
+        emit(ProgressEvent::Log {
+            level: "warn".into(),
+            text: msg.to_string(),
+        });
         self.mp
             .suspend(|| eprintln!("{} {}", style("警告:").yellow().bold(), msg));
     }
 
     pub fn debug(&self, msg: &str) {
+        emit(ProgressEvent::Log {
+            level: "debug".into(),
+            text: msg.to_string(),
+        });
         if self.verbose && !self.quiet {
             self.mp
                 .suspend(|| eprintln!("{} {}", style("调试:").dim(), msg));
@@ -122,6 +141,11 @@ impl Ui {
 
     /// 顶部品牌横幅 + 关键参数（画在 stderr，不污染 stdout 的机器可读输出）
     pub fn banner(&self, image: &str, platform: &str, format: &str) {
+        emit(ProgressEvent::Banner {
+            image: image.to_string(),
+            platform: platform.to_string(),
+            format: format.to_string(),
+        });
         if self.quiet {
             return;
         }
@@ -145,6 +169,13 @@ impl Ui {
 
     /// 通用信息面板：清单、来源等
     pub fn panel(&self, title: &str, rows: &[(&str, String)]) {
+        emit(ProgressEvent::Panel {
+            title: title.to_string(),
+            rows: rows
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.clone()))
+                .collect(),
+        });
         if self.quiet {
             return;
         }
@@ -162,6 +193,13 @@ impl Ui {
 
     /// 完成汇总 + 加载命令提示
     pub fn summary(&self, rows: &[(&str, String)], hint: &str) {
+        emit(ProgressEvent::Summary {
+            rows: rows
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.clone()))
+                .collect(),
+            hint: hint.to_string(),
+        });
         self.mp.suspend(|| {
             if !self.quiet {
                 eprintln!(
@@ -184,6 +222,7 @@ impl Ui {
 
     pub fn finish(&self) {
         self.overall.finish_and_clear();
+        emit(ProgressEvent::Finished);
     }
 }
 

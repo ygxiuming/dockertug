@@ -6,20 +6,37 @@
 [![Release](https://img.shields.io/github/v/release/ygxiuming/dockertug?color=22d3ee&label=release)](https://github.com/ygxiuming/dockertug/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-1.74%2B-orange.svg)](https://www.rust-lang.org/)
+[![GUI](https://img.shields.io/badge/GUI-Tauri%202-24d3ee.svg)](gui/)
 
 **把容器镜像搬到没有网络的机器上去。不装 Docker，也能下载、校验、打包。**
 
-[English](#english) · [快速开始](#quickstart) · [使用文档](#usage) · [工作原理](#how-it-works) · [下载](#installation)
+> **两个版本，按喜好选择**：🖥️ **GUI 图形界面**（Tauri，单个 exe 双击即用、内存低、实时进度面板）—— 见 [GUI 指南](gui/README.md)；⌨️ **CLI 命令行**（单文件二进制，脚本/CI 友好）—— 见下方快速开始。两者共用同一套下载/校验/打包核心，产物完全兼容。
+
+[English](README.en.md) · [GUI 指南](gui/README.md) · [快速开始](#quickstart) · [使用文档](#usage) · [工作原理](#how-it-works) · [下载](#installation)
 
 </div>
 
 <p align="center">
+  <img src="docs/assets/gui-preview.svg" alt="dockertug GUI 界面：左侧拉取配置与平台下拉，右侧实时进度、层进度与事件日志" width="960">
+</p>
+<p align="center">
+  <sub>🖥️ GUI 版 · 深色霓虹界面，平台默认 linux/amd64 可下拉切换，进度与日志实时可视</sub>
+</p>
+
+<p align="center">
   <img src="docs/assets/terminal.svg" alt="dockertug 终端输出：品牌横幅、下载清单、逐层进度条、速率与完成汇总" width="900">
+</p>
+<p align="center">
+  <sub>⌨️ CLI 版 · 同一套核心，逐层进度、速率与 ETA 一目了然</sub>
 </p>
 
 ---
 
 ## Overview
+
+<p align="center">
+  <img src="docs/assets/flow.svg" alt="端到端流程：有网机器用 GUI 或 CLI 拉取打包成单个镜像包，拷贝到离线机器直接 docker load" width="1000">
+</p>
 
 `dockertug` 是一个 Rust 编写的离线镜像搬运工具。它直接和 registry 的 HTTP API 对话，拉取 manifest 与层，按 `docker load` 可识别的格式打包；下载侧机器上不需要安装 Docker。
 
@@ -42,6 +59,20 @@
 | ✅ | **内容校验** | 层 digest + `rootfs.diff_ids` 双重对账，校验通过才 rename 成正式文件 |
 | 📦 | **双产物格式** | 默认 `docker-save`（兼容老 Docker），可选 OCI image layout（零解压） |
 | 🛡️ | **安全中断** | Ctrl+C 只置标志位，已下载字节全部保留，不会留下半截产物 |
+
+## GUI 上手
+
+绿色版**无需安装**：下载单个 `dockertug-gui-*` 可执行文件，双击打开即可（Windows 直接双击 exe）。三步完成一次搬运：
+
+| 步骤 | 操作 | 界面反馈 |
+|---|---|---|
+| ① 填镜像 | 输入 `nginx:alpine`，平台下拉默认 `linux/amd64`，可切换 arm64 / arm/v7 等 8 种 | 见右侧「实时状态」面板 |
+| ② （可选）解析 | 点「解析 ↗」读取该镜像实际支持的平台，直接在弹窗里点选并「应用到配置」 | 平台自动填入，避免手输出错 |
+| ③ 拉取 | 点「开始拉取」，总进度、每层进度、速率、ETA 与事件日志实时刷新 | 完成后弹出产物路径，可一键打开目录 / 复制等价 CLI 命令 |
+
+镜像源、代理、私有仓库鉴权、并发数、压缩等都在同一界面里配置，高级选项折叠在「高级选项」下。深色霓虹 / 浅色主题一键切换。
+
+> 完整说明见 [GUI 指南](gui/README.md)。
 
 ## Quickstart
 
@@ -215,27 +246,58 @@ skopeo copy oci-archive:image.tar docker-daemon:IMAGE:TAG
 
 ## Installation
 
-每个 release 均附带校验文件（`.sha256`）。下载后校验：
+### 选哪个版本？
+
+| | 🖥️ GUI 版 | ⌨️ CLI 版 |
+|---|---|---|
+| 适合 | 桌面点选操作、可视化进度、平台下拉选择 | 脚本集成、CI、服务器批量、远程 SSH |
+| 技术 | Tauri 2（Rust + 系统 WebView），不打包 Chromium | 纯 Rust 单文件 |
+| 形态 | **单个可执行文件，双击即用，无需安装** | **单个可执行文件，命令行调用** |
+| 体积 | 约 12 MB（依赖系统 WebView） | 约 3 MB |
+| 内存 | 低（复用系统 WebView 进程） | 极低 |
+| 产物兼容 | ✅ 与 CLI 完全一致 | ✅ 与 GUI 完全一致 |
+
+**产物命名统一为** `dockertug-{版本}-{cli|gui}-{平台}-{架构}`：平台固定 `windows` / `macos` / `linux`，架构固定 `x86_64` / `aarch64` / `armv7`，跨版本、跨语言工具链一致，不出现 `apple` / `darwin` / `osx` 等别名。Rust 的 target triple 只用于编译，不进产物文件名。
+
+**GUI 版下载（绿色版，无安装）**：在 [Releases](https://github.com/ygxiuming/dockertug/releases) 页面下载对应平台的单个可执行文件，双击即用：
+
+| 平台 / 架构 | 下载文件 |
+|---|---|
+| Windows x86_64 | `dockertug-gui-<版本>-windows-x86_64.exe` |
+| macOS aarch64（Apple Silicon） | `dockertug-gui-<版本>-macos-aarch64` |
+| Linux x86_64 | `dockertug-gui-<版本>-linux-x86_64` |
+
+> macOS / Linux 下载后需先赋予可执行权限：`chmod +x dockertug-gui-*`。全部平台均不提供 msi / dmg / deb 安装包，保持绿色版形态一致。
+
+**CLI 版下载**：同页面找 `dockertug-cli-<版本>-<平台>-<架构>` 压缩包，解压即用。
+
+每个 release 资产均附带 `.sha256` 校验文件。下载后校验：
 
 ```bash
-# Linux / macOS
-sha256sum -c dockertug-<target>.tar.gz.sha256
-tar -xzf dockertug-<target>.tar.gz
+# GUI 绿色版（裸二进制）—— Linux / macOS
+sha256sum -c dockertug-gui-<版本>-linux-x86_64.sha256
+chmod +x dockertug-gui-<版本>-linux-x86_64 && ./dockertug-gui-<版本>-linux-x86_64
+
+# CLI 压缩包 —— Linux / macOS
+sha256sum -c dockertug-cli-<版本>-macos-aarch64.tar.gz.sha256
+tar -xzf dockertug-cli-<版本>-macos-aarch64.tar.gz
 
 # Windows (PowerShell)
-Get-FileHash .\dockertug-x86_64-pc-windows-msvc.zip -Algorithm SHA256
+Get-FileHash .\dockertug-gui-<版本>-windows-x86_64.exe -Algorithm SHA256
 ```
 
-| 平台 | target | 产物 |
-|---|---|---|
-| Linux x86_64 (GNU) | `x86_64-unknown-linux-gnu` | `.tar.gz` |
-| Linux x86_64 (musl, 静态) | `x86_64-unknown-linux-musl` | `.tar.gz` |
-| Linux aarch64 | `aarch64-unknown-linux-gnu` | `.tar.gz` |
-| Linux armv7 | `armv7-unknown-linux-gnueabihf` | `.tar.gz` |
-| Windows x86_64 | `x86_64-pc-windows-msvc` | `.zip` |
-| Windows aarch64 | `aarch64-pc-windows-msvc` | `.zip` |
-| macOS x86_64 | `x86_64-apple-darwin` | `.tar.gz` |
-| macOS Apple Silicon | `aarch64-apple-darwin` | `.tar.gz` |
+### CLI 产物矩阵
+
+| 平台 | 架构 | 产物文件名 | 编译 target（仅内部使用） |
+|---|---|---|---|
+| Linux | x86_64 | `dockertug-cli-<版本>-linux-x86_64.tar.gz` | `x86_64-unknown-linux-gnu` |
+| Linux | x86_64-musl | `dockertug-cli-<版本>-linux-x86_64-musl.tar.gz` | `x86_64-unknown-linux-musl` |
+| Linux | aarch64 | `dockertug-cli-<版本>-linux-aarch64.tar.gz` | `aarch64-unknown-linux-gnu` |
+| Linux | armv7 | `dockertug-cli-<版本>-linux-armv7.tar.gz` | `armv7-unknown-linux-gnueabihf` |
+| Windows | x86_64 | `dockertug-cli-<版本>-windows-x86_64.zip` | `x86_64-pc-windows-msvc` |
+| Windows | aarch64 | `dockertug-cli-<版本>-windows-aarch64.zip` | `aarch64-pc-windows-msvc` |
+| macOS | x86_64 | `dockertug-cli-<版本>-macos-x86_64.tar.gz` | `x86_64-apple-darwin` |
+| macOS | aarch64 | `dockertug-cli-<版本>-macos-aarch64.tar.gz` | `aarch64-apple-darwin` |
 
 <details>
 <summary>从源码构建</summary>
@@ -284,10 +346,11 @@ cargo fmt -- --check
 
 MIT © dockertug contributors. See [LICENSE](LICENSE).
 
-<a name="english"></a>
 ## English
 
-`dockertug` is a single-binary Rust tool that downloads container image layers directly from a registry and packs them into an offline-loadable archive. No Docker daemon required on the download side. Features: per-layer progress with speed/ETA, Docker-style registry mirrors, proxy configuration, resumable downloads with sha256 verification, docker-save and OCI output formats, and cross-platform releases.
+完整英文文档见 [README.en.md](README.en.md) —— 同样图文并茂，涵盖全部章节（Overview / Highlights / GUI 上手 / Quickstart / Usage / Configuration / How it works / Installation / FAQ 等）。
+
+`dockertug` is a single-binary Rust tool that downloads container image layers directly from a registry and packs them into an offline-loadable archive. No Docker daemon required on the download side. Features: per-layer progress with speed/ETA, Docker-style registry mirrors, proxy configuration, resumable downloads with sha256 verification, docker-save and OCI output formats, and cross-platform portable releases. See [README.en.md](README.en.md) for the full guide.
 
 <div align="center">
 

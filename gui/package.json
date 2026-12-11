@@ -1,0 +1,12 @@
+{
+  "name": "dockertug-gui-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "dockertug GUI 前端资源（零构建，纯静态 HTML/CSS/JS）",
+  "scripts": {
+    "dev": "cargo tauri dev --config ../src-tauri/tauri.conf.json"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
+  }
+}

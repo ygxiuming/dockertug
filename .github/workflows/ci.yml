@@ -25,14 +25,22 @@ jobs:
       - name: Use crates.io
         run: rm -f .cargo/config.toml
 
-      - name: Check formatting
+      - name: Check formatting (CLI + lib)
         run: cargo fmt --all -- --check
 
-      - name: Clippy
+      - name: Check formatting (GUI backend)
+        working-directory: gui/src-tauri
+        run: cargo fmt -- --check
+
+      - name: Clippy (CLI + lib)
         run: cargo clippy --all-targets -- -D warnings
+
+      - name: Clippy (GUI backend)
+        working-directory: gui/src-tauri
+        run: cargo clippy -- -D warnings
 
       - name: Test
         run: cargo test --all-targets
 
-      - name: Build release
+      - name: Build release (CLI)
         run: cargo build --release --locked

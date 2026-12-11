@@ -12,6 +12,7 @@
 
 mod config;
 mod download;
+mod events;
 mod pack;
 mod reference;
 mod registry;
