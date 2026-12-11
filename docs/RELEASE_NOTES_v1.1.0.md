@@ -50,14 +50,14 @@ sha256sum -c dockertug-cli-v1.1.0-linux-x86_64.tar.gz.sha256
 tar -xzf dockertug-cli-v1.1.0-linux-x86_64.tar.gz
 
 # Windows (PowerShell)
-Get-FileHash .\dockertug-gui-v1.1.0-windows-x86_64 -Algorithm SHA256
+Get-FileHash .\dockertug-gui-v1.1.0-windows-x86_64.exe -Algorithm SHA256
 ```
 
 ### GUI 版（绿色版，无安装）
 
 | 平台 | Asset | 大小 |
 |---|---|---|
-| Windows x86_64 | `dockertug-gui-v1.1.0-windows-x86_64` | 12.6 MB |
+| Windows x86_64 | `dockertug-gui-v1.1.0-windows-x86_64.exe` | 12.6 MB |
 | macOS Apple Silicon | `dockertug-gui-v1.1.0-macos-aarch64` | 13.8 MB |
 | Linux x86_64 | `dockertug-gui-v1.1.0-linux-x86_64` | 15.9 MB |
 
@@ -132,8 +132,8 @@ docker load -i alpine-3.19.tar.gz
 
 | # | 文件 | 类型 | 适用平台 / 用途 |
 |---|---|---|---|
-| 1 | `dockertug-gui-v1.1.0-windows-x86_64` | 可执行文件 | Windows 10/11 x64，双击即用（需 WebView2，系统通常已内置） |
-| 2 | `dockertug-gui-v1.1.0-windows-x86_64.sha256` | 校验文件 | 校验第 1 项：`Get-FileHash <文件名> -Algorithm SHA256` |
+| 1 | `dockertug-gui-v1.1.0-windows-x86_64.exe` | 可执行文件 | Windows 10/11 x64，双击即用（需 WebView2，系统通常已内置） |
+| 2 | `dockertug-gui-v1.1.0-windows-x86_64.exe.sha256` | 校验文件 | 校验第 1 项：`Get-FileHash <文件名> -Algorithm SHA256` |
 | 3 | `dockertug-gui-v1.1.0-macos-aarch64` | 可执行文件 | macOS Apple Silicon（M1/M2/M3/M4）原生 arm64，需 `chmod +x` |
 | 4 | `dockertug-gui-v1.1.0-macos-aarch64.sha256` | 校验文件 | 校验第 3 项 |
 | 5 | `dockertug-gui-v1.1.0-linux-x86_64` | 可执行文件 | Linux x86_64 桌面，需 WebKitGTK 4.1，需 `chmod +x` |
