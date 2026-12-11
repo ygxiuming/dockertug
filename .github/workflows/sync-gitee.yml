@@ -1,0 +1,85 @@
+name: Sync release to Gitee
+
+# GitHub Release 发布/编辑后，把全部资产自动镜像到 Gitee Release。
+# 需要仓库 Secret：GITEE_TOKEN（Gitee 私人令牌，权限至少包含 repos）。
+
+on:
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要同步的 GitHub Release tag"
+        required: true
+        default: v1.0.0
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: mirror ${{ github.event.release.tag_name || inputs.tag }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve tag
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          if [ -z "$TAG" ]; then TAG="${{ inputs.tag }}"; fi
+          if [ -z "$TAG" ]; then echo "tag is empty" >&2; exit 1; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+
+      - name: Download GitHub release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          gh release download "${{ steps.meta.outputs.tag }}" --dir assets --pattern '*'
+
+      - name: Upload assets to Gitee release
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://gitee.com/api/v5/repos/ygxiu/dockertug"
+          TAG="$TAG"
+
+          RID=$(curl -sS "$BASE/releases/tags/$TAG?access_token=$GITEE_TOKEN" | jq -r '.id // empty')
+          if [ -z "$RID" ]; then
+            RID=$(curl -sS --fail -X POST "$BASE/releases?access_token=$GITEE_TOKEN" \
+              -f "tag_name=$TAG" \
+              -f "name=$TAG" \
+              -f "body=Synced from GitHub release: https://github.com/$GH_REPO/releases/tag/$TAG" \
+              | jq -r '.id')
+          fi
+          echo "Gitee release id: $RID"
+
+          # 同步发布说明正文（GitHub 的 release body）
+          BODY=$(curl -sS -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GH_REPO/releases/tags/$TAG" | jq -r '.body // ""')
+          curl -sS --fail -X PATCH "$BASE/releases/$RID?access_token=$GITEE_TOKEN" \
+            -f "name=$TAG" -f "body=$BODY" > /dev/null
+
+          count=0
+          for f in assets/*; do
+            [ -f "$f" ] || continue
+            name=$(basename "$f")
+            if curl -sS "$BASE/releases/$RID/attach_files?access_token=$GITEE_TOKEN&per_page=100" \
+                | jq -e --arg n "$name" 'any(.[]; .name == $n)' > /dev/null; then
+              echo "skip existing: $name"
+              continue
+            fi
+            echo "upload: $name"
+            curl -sS --fail -X POST "$BASE/releases/$RID/attach_files?access_token=$GITEE_TOKEN" \
+              -F "file=@$f" > /dev/null
+            count=$((count + 1))
+          done
+          echo "uploaded $count new asset(s) to Gitee"
