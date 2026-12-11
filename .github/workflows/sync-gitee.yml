@@ -69,6 +69,7 @@ jobs:
             | jq -r '.body // ""' > "$RUNNER_TEMP/gitee_body.txt"
           curl -sS --fail -X PATCH "$BASE/releases/$RID?access_token=$GITEE_TOKEN" \
             --data-urlencode "name=$TAG" \
+            --data-urlencode "tag_name=$TAG" \
             --data-urlencode "body@$RUNNER_TEMP/gitee_body.txt" > /dev/null
 
           count=0
