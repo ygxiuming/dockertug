@@ -54,11 +54,21 @@ jobs:
 
           RID=$(curl -sS "$BASE/releases/tags/$TAG?access_token=$GITEE_TOKEN" | jq -r '.id // empty')
           if [ -z "$RID" ]; then
-            RID=$(curl -sS --fail -X POST "$BASE/releases?access_token=$GITEE_TOKEN" \
-              -f "tag_name=$TAG" \
-              -f "name=$TAG" \
-              -f "body=Synced from GitHub release: https://github.com/$GH_REPO/releases/tag/$TAG" \
-              | jq -r '.id')
+            # 用 --data-urlencode：-f 会把 body 里的 ':' / URL 当成 curl URL glob 解析，
+            # 导致 400 / "Bad hostname"，release 创建失败、资产一个都传不上去。
+            echo "Creating Gitee release for $TAG"
+            curl -sS --fail -X POST "$BASE/releases?access_token=$GITEE_TOKEN" \
+              --data-urlencode "tag_name=$TAG" \
+              --data-urlencode "name=$TAG" \
+              --data-urlencode "target_commitish=main" \
+              --data-urlencode "body=Synced from GitHub release: https://github.com/$GH_REPO/releases/tag/$TAG" \
+              | tee "$RUNNER_TEMP/gitee_create_resp.json" > /dev/null
+            RID=$(jq -r '.id // empty' "$RUNNER_TEMP/gitee_create_resp.json")
+          fi
+          if [ -z "$RID" ]; then
+            echo "Failed to resolve/create Gitee release" >&2
+            cat "$RUNNER_TEMP/gitee_create_resp.json" >&2 2>/dev/null || true
+            exit 1
           fi
           echo "Gitee release id: $RID"
 
