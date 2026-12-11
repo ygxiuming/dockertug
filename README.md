@@ -30,8 +30,6 @@
 - CI 里缓存镜像层，避免反复从上游拉取
 - 需要多架构（amd64 / arm64 / arm/v7）镜像，但本机没有对应 Docker
 
-> 文档结构参考 Google 开源项目 README 模板：Overview → Quickstart → How it works → Configuration → Contributing → License。
-
 ## Highlights
 
 | | 能力 | 说明 |

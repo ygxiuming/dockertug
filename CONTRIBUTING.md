@@ -1,6 +1,6 @@
 # Contributing to dockertug
 
-Thanks for helping improve dockertug. This document follows the structure of Google's open-source contribution templates: ground rules, workflow, and review expectations.
+Thanks for helping improve dockertug.
 
 ## Ground rules
 

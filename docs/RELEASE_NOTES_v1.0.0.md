@@ -116,5 +116,3 @@ docker load -i alpine-3.19.tar.gz
 | 14 | `dockertug-v1.0.0-x86_64-apple-darwin.tar.gz.sha256` | 校验文件 | 校验第 13 项 |
 | 15 | `dockertug-v1.0.0-aarch64-apple-darwin.tar.gz` | 压缩包 | macOS Apple Silicon（M1/M2/M3/M4）原生 arm64 构建 |
 | 16 | `dockertug-v1.0.0-aarch64-apple-darwin.tar.gz.sha256` | 校验文件 | 校验第 15 项 |
-
-> Gitee Release 由 GitHub Actions 自动镜像同一批资产；若 Gitee 附件尚未出现，等待 `Sync release to Gitee` 工作流完成即可。
