@@ -1,0 +1,24 @@
+# 构建产物
+/target/
+
+# 本地验证产物、导出包
+/out/
+/dist/
+*.tar
+*.tar.gz
+*.zip
+*.part
+
+# 本地配置（可能含凭据）
+/dockertug.toml
+.dockertug-cache/
+
+# WorkBuddy / IDE 本地数据，不进仓库
+.workbuddy/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# 日志
+*.log

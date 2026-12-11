@@ -1,0 +1,33 @@
+[package]
+name = "dockertug"
+version = "1.0.0"
+edition = "2021"
+description = "直接从 registry 拉取镜像层并打包为可离线 docker load 的产物"
+license = "MIT"
+
+[[bin]]
+name = "dockertug"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+ureq = { version = "2.12", features = ["json", "socks-proxy"] }
+sha2 = "0.10"
+hex = "0.4"
+indicatif = "0.17"
+console = "0.15"
+tar = "0.4"
+flate2 = "1.0"
+base64 = "0.22"
+ctrlc = "3.4"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

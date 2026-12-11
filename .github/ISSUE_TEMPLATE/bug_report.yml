@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a download, packaging, or CLI problem
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please redact tokens, passwords, and private registry names.
+  - type: input
+    id: version
+    attributes:
+      label: dockertug version
+      placeholder: dockertug 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS / target
+      placeholder: Windows 11 x86_64-pc-windows-msvc
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      placeholder: dockertug --mirror https://... -o out.tar.gz alpine:3.19
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Full output (stdout + stderr)
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true

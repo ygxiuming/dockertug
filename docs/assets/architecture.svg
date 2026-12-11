@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="dockertug 架构与数据流">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#101a33"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2745"/><stop offset="1" stop-color="#131d36"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="560" rx="18" fill="url(#bg)"/>
+  <text x="44" y="56" fill="#e2e8f0" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="28" font-weight="700">dockertug · 数据流</text>
+  <text x="44" y="86" fill="#94a3b8" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="15">从 registry 到可离线 docker load 的产物，全程可校验、可续传</text>
+
+  <!-- 四个主阶段 -->
+  <g font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+    <rect x="44" y="140" width="230" height="132" rx="14" fill="url(#box)" stroke="#334155"/>
+    <text x="64" y="174" fill="#22d3ee" font-size="20" font-weight="700">① Registry</text>
+    <text x="64" y="204" fill="#cbd5e1" font-size="14">Docker Hub / GHCR / 私有仓库</text>
+    <text x="64" y="228" fill="#cbd5e1" font-size="14">镜像源顺序回落</text>
+    <text x="64" y="252" fill="#64748b" font-size="13">Bearer 鉴权 · token 自动续签</text>
+
+    <rect x="326" y="140" width="230" height="132" rx="14" fill="url(#box)" stroke="#334155"/>
+    <text x="346" y="174" fill="#818cf8" font-size="20" font-weight="700">② Manifest</text>
+    <text x="346" y="204" fill="#cbd5e1" font-size="14">index / manifest v2 / OCI</text>
+    <text x="346" y="228" fill="#cbd5e1" font-size="14">按 os/arch/variant 选平台</text>
+    <text x="346" y="252" fill="#64748b" font-size="13">config blob · rootfs.diff_ids</text>
+
+    <rect x="608" y="140" width="250" height="132" rx="14" fill="url(#box)" stroke="#334155"/>
+    <text x="628" y="174" fill="#34d399" font-size="20" font-weight="700">③ Layer 下载</text>
+    <text x="628" y="204" fill="#cbd5e1" font-size="14">N 路并发 · 逐层进度/速率</text>
+    <text x="628" y="228" fill="#cbd5e1" font-size="14">HTTP Range 断点续传</text>
+    <text x="628" y="252" fill="#64748b" font-size="13">指数退避 · foreign layer 回落</text>
+
+    <rect x="910" y="140" width="246" height="132" rx="14" fill="url(#box)" stroke="#334155"/>
+    <text x="930" y="174" fill="#f472b6" font-size="20" font-weight="700">④ 校验 &amp; 打包</text>
+    <text x="930" y="204" fill="#cbd5e1" font-size="14">sha256 / DiffID 对账</text>
+    <text x="930" y="228" fill="#cbd5e1" font-size="14">docker-save 或 OCI layout</text>
+    <text x="930" y="252" fill="#64748b" font-size="13">gzip 可选 · 流式写 tar</text>
+  </g>
+
+  <g stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)">
+    <line x1="278" y1="206" x2="320" y2="206"/>
+    <line x1="560" y1="206" x2="602" y2="206"/>
+    <line x1="862" y1="206" x2="904" y2="206"/>
+  </g>
+
+  <!-- 底部：缓存、进度、产物 -->
+  <g font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+    <rect x="608" y="350" width="250" height="120" rx="14" fill="#0f2137" stroke="#1e4b63"/>
+    <text x="628" y="384" fill="#38bdf8" font-size="18" font-weight="700">分部缓存</text>
+    <text x="628" y="412" fill="#cbd5e1" font-size="14">blobs/sha256/&lt;digest&gt;.part</text>
+    <text x="628" y="436" fill="#cbd5e1" font-size="14">Ctrl+C 后保留，重跑续传</text>
+
+    <rect x="326" y="350" width="230" height="120" rx="14" fill="#0f2137" stroke="#1e4b63"/>
+    <text x="346" y="384" fill="#38bdf8" font-size="18" font-weight="700">实时观测</text>
+    <text x="346" y="412" fill="#cbd5e1" font-size="14">总进度 + 每层进度条</text>
+    <text x="346" y="436" fill="#cbd5e1" font-size="14">速率 EMA · ETA · 日志分级</text>
+
+    <rect x="910" y="350" width="246" height="120" rx="14" fill="#123024" stroke="#1c6647"/>
+    <text x="930" y="384" fill="#34d399" font-size="18" font-weight="700">离线安装</text>
+    <text x="930" y="412" fill="#cbd5e1" font-size="14">docker load -i image.tar.gz</text>
+    <text x="930" y="436" fill="#cbd5e1" font-size="14">docker 25+ 亦支持 OCI 归档</text>
+  </g>
+
+  <rect x="44" y="508" width="1112" height="3" rx="2" fill="url(#accent)"/>
+  <text x="44" y="540" fill="#64748b" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13">全部阶段统一通过 anyhow 返回错误，Ctrl+C 置原子标志位，下载数据零丢失</text>
+</svg>
