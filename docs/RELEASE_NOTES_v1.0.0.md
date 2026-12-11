@@ -91,3 +91,30 @@ docker load -i alpine-3.19.tar.gz
 感谢所有提交 issue、反馈下载场景和验证离线安装的同学。欢迎继续在 [Issues](https://github.com/ygxiuming/dockertug/issues) 反馈。
 
 **Full Changelog**: https://github.com/ygxiuming/dockertug/commits/v1.0.0
+
+---
+
+## 🧩 Assets 逐项说明（全部 16 个文件）
+
+每个平台压缩包内都包含 `dockertug` 可执行文件、`README.md` 与 `LICENSE`；文件名以 `.sha256` 结尾的是对应压缩包的 SHA-256 校验文件，用于确认下载内容未被篡改。
+
+| # | 文件 | 类型 | 适用平台 / 用途 |
+|---|---|---|---|
+| 1 | `dockertug-v1.0.0-x86_64-unknown-linux-gnu.tar.gz` | 压缩包 | 通用 Linux x86_64，链接 glibc，适合 CentOS/Ubuntu/Debian 等常规服务器 |
+| 2 | `dockertug-v1.0.0-x86_64-unknown-linux-gnu.tar.gz.sha256` | 校验文件 | 校验第 1 项：`sha256sum -c <文件名>` |
+| 3 | `dockertug-v1.0.0-x86_64-unknown-linux-musl.tar.gz` | 压缩包 | Linux x86_64 静态链接 musl，适合 Alpine、容器、最小化系统 |
+| 4 | `dockertug-v1.0.0-x86_64-unknown-linux-musl.tar.gz.sha256` | 校验文件 | 校验第 3 项 |
+| 5 | `dockertug-v1.0.0-aarch64-unknown-linux-gnu.tar.gz` | 压缩包 | Linux ARM64 / aarch64，链接 glibc，适合 ARM 服务器与国产架构主机 |
+| 6 | `dockertug-v1.0.0-aarch64-unknown-linux-gnu.tar.gz.sha256` | 校验文件 | 校验第 5 项 |
+| 7 | `dockertug-v1.0.0-armv7-unknown-linux-gnueabihf.tar.gz` | 压缩包 | Linux ARMv7 硬浮点，适合树莓派 2/3/4（32 位系统）与嵌入式设备 |
+| 8 | `dockertug-v1.0.0-armv7-unknown-linux-gnueabihf.tar.gz.sha256` | 校验文件 | 校验第 7 项 |
+| 9 | `dockertug-v1.0.0-x86_64-pc-windows-msvc.zip` | 压缩包 | Windows 10/11 x64，MSVC 构建，解压后直接运行 `dockertug.exe` |
+| 10 | `dockertug-v1.0.0-x86_64-pc-windows-msvc.zip.sha256` | 校验文件 | 校验第 9 项：`Get-FileHash <文件名> -Algorithm SHA256` |
+| 11 | `dockertug-v1.0.0-aarch64-pc-windows-msvc.zip` | 压缩包 | Windows on ARM64（Surface、骁龙本、ARM 云主机） |
+| 12 | `dockertug-v1.0.0-aarch64-pc-windows-msvc.zip.sha256` | 校验文件 | 校验第 11 项 |
+| 13 | `dockertug-v1.0.0-x86_64-apple-darwin.tar.gz` | 压缩包 | macOS Intel（x86_64），适用于 Intel 芯片 Mac |
+| 14 | `dockertug-v1.0.0-x86_64-apple-darwin.tar.gz.sha256` | 校验文件 | 校验第 13 项 |
+| 15 | `dockertug-v1.0.0-aarch64-apple-darwin.tar.gz` | 压缩包 | macOS Apple Silicon（M1/M2/M3/M4）原生 arm64 构建 |
+| 16 | `dockertug-v1.0.0-aarch64-apple-darwin.tar.gz.sha256` | 校验文件 | 校验第 15 项 |
+
+> Gitee Release 由 GitHub Actions 自动镜像同一批资产；若 Gitee 附件尚未出现，等待 `Sync release to Gitee` 工作流完成即可。

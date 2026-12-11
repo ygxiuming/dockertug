@@ -62,11 +62,14 @@ jobs:
           fi
           echo "Gitee release id: $RID"
 
-          # 同步发布说明正文（GitHub 的 release body）
-          BODY=$(curl -sS -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GH_REPO/releases/tags/$TAG" | jq -r '.body // ""')
+          # 同步发布说明正文：多行 Markdown 必须走文件式 URL 编码，
+          # 直接拼进 -f 参数会被 curl 当成新 URL/范围而失败
+          curl -sS -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GH_REPO/releases/tags/$TAG" \
+            | jq -r '.body // ""' > "$RUNNER_TEMP/gitee_body.txt"
           curl -sS --fail -X PATCH "$BASE/releases/$RID?access_token=$GITEE_TOKEN" \
-            -f "name=$TAG" -f "body=$BODY" > /dev/null
+            --data-urlencode "name=$TAG" \
+            --data-urlencode "body@$RUNNER_TEMP/gitee_body.txt" > /dev/null
 
           count=0
           for f in assets/*; do
